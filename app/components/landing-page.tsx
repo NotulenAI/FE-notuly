@@ -61,7 +61,7 @@ export function LandingPage() {
       {/* Main Content */}
       <main className="flex flex-col items-center gap-6 absolute top-[167px] left-1/2 transform -translate-x-1/2 w-full max-w-4xl px-4">
         <div className="inline-flex flex-col items-center gap-3">
-          <Badge className="inline-flex items-center gap-2 pl-1 pr-3 py-1 bg-[#E9E9E9] dark:bg-muted/80 backdrop-blur-sm rounded-full text-notuly-text-primary dark:text-muted-foreground hover:bg-[#E9E9E9]/80 dark:hover:bg-muted border-none">
+          <Badge className="inline-flex items-center gap-2 pl-1 pr-3 py-1 bg-[#E9E9E9] dark:bg-muted/80 backdrop-blur-sm rounded-full text-notuly-bluePal dark:text-muted-foreground hover:bg-[#E9E9E9]/80 dark:hover:bg-muted border-none">
             <img className="w-8 h-8" alt="Shield Icon" src="/assets/icons/ic_shield.svg" />
             <span className="font-medium text-notuly-text-primary dark:text-muted-foreground text-base font-jakarta">
               Smart Notes, Smart Meeting

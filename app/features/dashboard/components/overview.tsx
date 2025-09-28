@@ -1,336 +1,759 @@
-import React from "react";
-import { Link } from "react-router";
-import { 
-  FileText, 
-  Mic, 
-  Sparkles, 
-  Plus,
+import React, { useState, useEffect } from "react";
+import {
+  FileText,
+  Mic,
+  Sparkles,
+  Upload,
+  Calendar,
   Clock,
-  TrendingUp,
-  BookOpen
+  Filter,
+  Search,
+  Grid3X3,
+  List,
+  ChevronLeft,
+  ChevronRight,
+  Play,
 } from "lucide-react";
 import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "~/components/ui/dialog";
+import { useNavigate } from "react-router";
 
 export function DashboardOverview() {
-  // Temporary static data for testing
-  // const recentNotes = useRecentNotes(3);
-  // const recentRecordings = useRecentRecordings(2);
-  // const recentSummaries = useRecentSummaries(3);
+  const [activeView, setActiveView] = useState<"timeline" | "summaries">(
+    "timeline"
+  );
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
-  // Mock data for testing
-  const recentNotes = [
-    { 
-      id: '1', 
-      title: 'Meeting Notes - Q4 Planning', 
-      updatedAt: new Date(), 
-      createdAt: new Date(),
-      content: 'Team meeting...', 
-      excerpt: 'Important Q4 planning discussion with key stakeholders...',
-      type: 'text'
-    },
-    { 
-      id: '2', 
-      title: 'Project Ideas', 
-      updatedAt: new Date(), 
-      createdAt: new Date(),
-      content: 'New feature ideas...', 
-      excerpt: 'Brainstorming session for new product features...',
-      type: 'text'
-    },
-    { 
-      id: '3', 
-      title: 'Research Notes', 
-      updatedAt: new Date(), 
-      createdAt: new Date(),
-      content: 'Market research...', 
-      excerpt: 'Comprehensive market analysis and user research findings...',
-      type: 'text'
-    }
-  ];
-  
-  const recentRecordings = [
-    { 
-      id: '1', 
-      title: 'Voice Memo - Ideas', 
-      createdAt: new Date(), 
-      duration: 120,
-      transcription: 'Quick voice note about new product ideas and improvements'
-    },
-    { 
-      id: '2', 
-      title: 'Meeting Recording', 
-      createdAt: new Date(), 
-      duration: 300,
-      transcription: 'Important team meeting discussion about project roadmap'
-    }
-  ];
-  
-  const recentSummaries = [
-    { id: '1', title: 'Weekly Summary', createdAt: new Date(), content: 'This week summary...' },
-    { id: '2', title: 'Project Summary', createdAt: new Date(), content: 'Project overview...' },
-    { id: '3', title: 'Research Summary', createdAt: new Date(), content: 'Key findings...' }
-  ];
+  const [recordingDialogOpen, setRecordingDialogOpen] = useState(false);
+  const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+  const [meetingName, setMeetingName] = useState("");
+  const [roomName, setRoomName] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-  // Static stats for testing
-  const stats = [
-    {
-      title: "Total Notes",
-      value: "12",
-      change: "+12%",
-      icon: FileText,
-      color: "text-blue-600",
-      bgColor: "bg-blue-50",
-    },
-    {
-      title: "Voice Recordings",
-      value: "8",
-      change: "+23%",
-      icon: Mic,
-      color: "text-green-600",
-      bgColor: "bg-green-50",
-    },
-    {
-      title: "AI Summaries",
-      value: "5",
-      change: "+8%",
-      icon: Sparkles,
-      color: "text-purple-600",
-      bgColor: "bg-purple-50",
-    },
-    {
-      title: "Reading Time",
-      value: "2.5h",
-      change: "+15%",
-      icon: Clock,
-      color: "text-orange-600",
-      bgColor: "bg-orange-50",
-    },
-  ];
+  const navigate = useNavigate();
 
-  // Format time ago
-  const formatTimeAgo = (date: Date) => {
-    const now = new Date();
-    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
-    
-    if (diffInMinutes < 60) {
-      return `${diffInMinutes} minutes ago`;
-    } else if (diffInMinutes < 1440) {
-      const hours = Math.floor(diffInMinutes / 60);
-      return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+  const handleStartRecording = () => {
+    console.log("Submitting recording:", { meetingName, roomName });
+    if (meetingName.trim() && roomName.trim()) {
+      navigate("/dashboard/instant-recording", {
+        state: {
+          meetingName: meetingName.trim(),
+          roomName: roomName.trim(),
+        },
+      });
+      setRecordingDialogOpen(false);
+      setMeetingName("");
+      setRoomName("");
     } else {
-      const days = Math.floor(diffInMinutes / 1440);
-      return `${days} day${days > 1 ? 's' : ''} ago`;
+      alert("Please fill in both meeting name and room name");
     }
   };
 
-  const quickActions = [
-    {
-      title: "New Note",
-      description: "Create a new text note",
-      href: "/notes/new",
-      icon: FileText,
-      color: "bg-blue-500"
-    },
-    {
-      title: "Voice Recording",
-      description: "Start recording audio",
-      href: "/voice/record",
-      icon: Mic,
-      color: "bg-green-500"
-    },
-    {
-      title: "AI Summary",
-      description: "Generate AI-powered summary",
-      href: "/dashboard/ai",
-      icon: Sparkles,
-      color: "bg-purple-500"
+  const handleFileUpload = () => {
+    if (selectedFile) {
+      console.log("Uploading file:", selectedFile);
+      setUploadDialogOpen(false);
+      setSelectedFile(null);
     }
+  };
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const allowedTypes = [
+        "audio/mp3",
+        "audio/wav",
+        "audio/m4a",
+        "audio/mpeg",
+      ];
+      if (
+        allowedTypes.includes(file.type) ||
+        file.name.toLowerCase().match(/\.(mp3|wav|m4a)$/)
+      ) {
+        setSelectedFile(file);
+      } else {
+        alert("Please select a valid audio file (MP3, WAV, or M4A)");
+      }
+    }
+  };
+
+  // Mock data
+  const recentNotes = [
+    {
+      id: "1",
+      category: "Recording",
+      title: "Meeting Notes - Q4 Planning",
+      date: "Tue, Jul 7 2025",
+      duration: "45 min",
+      room: "Room A01",
+      summary: "Focused on improving user flows.",
+      type: "recording",
+    },
+    {
+      id: "2",
+      category: "Upload",
+      title: "Sprint Planning",
+      date: "Wed, Jul 9 2025",
+      duration: "30 min",
+      room: "Room A02",
+      summary: "Outlined sprint backlog and priorities.",
+      type: "upload",
+    },
+    {
+      id: "3",
+      category: "Recording",
+      title: "UI/UX Design Discussion",
+      date: "Tue, Jul 7 2025",
+      duration: "45 min",
+      room: "Room A01",
+      summary: "Focused on improving user flows.",
+      type: "recording",
+    },
+    {
+      id: "4",
+      category: "Recording",
+      title: "Product Strategy Meeting",
+      date: "Tue, Jul 7 2025",
+      duration: "45 min",
+      room: "Room A01",
+      summary: "Focused on improving user flows.",
+      type: "recording",
+    },
+    {
+      id: "5",
+      category: "Upload",
+      title: "Team Retrospective",
+      date: "Wed, Jul 9 2025",
+      duration: "30 min",
+      room: "Room A02",
+      summary: "Outlined sprint backlog and priorities.",
+      type: "upload",
+    },
+    {
+      id: "6",
+      category: "Recording",
+      title: "Design Review Session",
+      date: "Thu, Jul 8 2025",
+      duration: "60 min",
+      room: "Room B03",
+      summary: "Reviewed new UI components and design system.",
+      type: "recording",
+    },
+    {
+      id: "7",
+      category: "Upload",
+      title: "Client Feedback Meeting",
+      date: "Fri, Jul 10 2025",
+      duration: "35 min",
+      room: "Room A01",
+      summary: "Discussed client requirements and feedback.",
+      type: "upload",
+    },
+    {
+      id: "8",
+      category: "Recording",
+      title: "Technical Review",
+      date: "Mon, Jul 13 2025",
+      duration: "40 min",
+      room: "Room C01",
+      summary: "Reviewed technical architecture.",
+      type: "recording",
+    },
+    {
+      id: "9",
+      category: "Upload",
+      title: "User Testing Results",
+      date: "Tue, Jul 14 2025",
+      duration: "25 min",
+      room: "Room A03",
+      summary: "Analyzed user testing feedback.",
+      type: "upload",
+    },
+    {
+      id: "10",
+      category: "Recording",
+      title: "Stakeholder Meeting",
+      date: "Wed, Jul 15 2025",
+      duration: "55 min",
+      room: "Room B01",
+      summary: "Project updates and next steps.",
+      type: "recording",
+    },
   ];
 
-  return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-jakarta">
-          Welcome back! 👋
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400 mt-1">
-          Here's what's happening with your notes today.
-        </p>
-      </div>
+  // Filter notes based on search term
+  const filteredNotes = recentNotes.filter(
+    (note) =>
+      note.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      note.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      note.room.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => (
-          <div
-            key={index}
-            className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  {stat.title}
-                </p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
-                  {stat.value}
-                </p>
-                <div className="flex items-center mt-2">
-                  <TrendingUp className="w-4 h-4 text-green-500 mr-1" />
-                  <span className="text-sm text-green-600 font-medium">
-                    {stat.change}
-                  </span>
-                </div>
+  const totalPages = Math.ceil(filteredNotes.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedNotes = filteredNotes.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
+
+  const handlePageChange = (page: number) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  // Reset to page 1 when search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const renderPageNumbers = () => {
+    const pages = [];
+    const maxVisiblePages = 5;
+
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+
+    if (startPage > 1) {
+      pages.push(
+        <button
+          key={1}
+          onClick={() => handlePageChange(1)}
+          className={`px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 shadow-sm ${
+            currentPage === 1
+              ? "bg-[#023169] text-white shadow-md"
+              : "text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 hover:shadow-md"
+          }`}
+        >
+          1
+        </button>
+      );
+      if (startPage > 2) {
+        pages.push(
+          <span key="ellipsis1" className="px-2 py-2 text-sm text-gray-500 dark:text-gray-400">
+            ...
+          </span>
+        );
+      }
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(
+        <button
+          key={i}
+          onClick={() => handlePageChange(i)}
+          className={`px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 shadow-sm ${
+            currentPage === i
+              ? "bg-[#023169] text-white shadow-md"
+              : "text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 hover:shadow-md"
+          }`}
+        >
+          {i}
+        </button>
+      );
+    }
+
+    if (endPage < totalPages) {
+      if (endPage < totalPages - 1) {
+        pages.push(
+          <span key="ellipsis2" className="px-2 py-2 text-sm text-gray-500 dark:text-gray-400">
+            ...
+          </span>
+        );
+      }
+      pages.push(
+        <button
+          key={totalPages}
+          onClick={() => handlePageChange(totalPages)}
+          className={`px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 shadow-sm ${
+            currentPage === totalPages
+              ? "bg-[#023169] text-white shadow-md"
+              : "text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 hover:shadow-md"
+          }`}
+        >
+          {totalPages}
+        </button>
+      );
+    }
+
+    return pages;
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="px-6 py-8">
+        {/* Page Title */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            Meetings
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400">
+            Your central hub for meeting transcripts, histories, and action
+            items
+          </p>
+        </div>
+
+        {/* Recording Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          {/* Instant Recording */}
+          <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm md:col-span-1 flex flex-col">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+              Instant Recording
+            </h2>
+
+            <div className="flex items-center gap-4 mb-6 flex-grow">
+              <div className="w-16 h-16 bg-[#9AC6FD40] dark:bg-blue-900/30 rounded-full flex items-center justify-center">
+                <img
+                  src="/assets/icons/ic_microphone.svg"
+                  alt="Microphone"
+                  className="w-6 h-6"
+                />
               </div>
-              <div className={`${stat.bgColor} ${stat.color} p-3 rounded-lg`}>
-                <stat.icon className="w-6 h-6" />
-              </div>
+              <p className="text-gray-600 dark:text-gray-400 text-sm text-center max-w-xs mx-auto">
+                "Capture your meeting in one click."
+              </p>
+            </div>
+
+            <div className="mt-auto">
+              <Button
+                onClick={() => setRecordingDialogOpen(true)}
+                className="w-full h-14 text-base font-medium bg-[#034391] hover:bg-[#022d6b] text-white"
+              >
+                <Play className="w-5 h-5 mr-2" />
+                Start Recording
+              </Button>
             </div>
           </div>
-        ))}
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Notes */}
-        <div className="lg:col-span-2">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  Recent Notes
-                </h2>
-                <Link to="/notes">
-                  <Button variant="outline" size="sm">
-                    View All
-                  </Button>
-                </Link>
+          {/* Upload File */}
+          <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm md:col-span-2 flex flex-col">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+              Upload File & Transcribe
+            </h2>
+
+            <div className="border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg p-6 mb-6 flex-grow">
+              <div className="text-center flex-grow">
+                <img
+                  src="/assets/icons/ic_up.svg"
+                  alt="Upload"
+                  className="w-16 h-16 mx-auto mb-4"
+                />
+                <div className="space-y-1">
+                  <p className="text-gray-600 dark:text-gray-400 text-sm">
+                    Drag & drop your audio file here
+                  </p>
+                  <p className="text-gray-500 dark:text-gray-400 text-xs">
+                    Supports MP3, WAV, M4A files up to 100MB
+                  </p>
+                </div>
               </div>
             </div>
-            <div className="p-6">
-              <div className="space-y-4">
-                {recentNotes.map((note) => (
-                  <Link 
-                    key={note.id}
-                    to={`/notes/${note.id}`}
-                    className="block p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 bg-[#034391]/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                        {note.type === "voice" ? (
-                          <Mic className="w-5 h-5 text-[#034391]" />
-                        ) : (
-                          <FileText className="w-5 h-5 text-[#034391]" />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-gray-900 dark:text-white truncate">
-                          {note.title}
-                        </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">
-                          {note.excerpt}
-                        </p>
-                        <p className="text-xs text-gray-500 mt-2">
-                          {formatTimeAgo(note.createdAt)}
-                        </p>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-                
-                {/* Show recent recordings as well */}
-                {recentRecordings.map((recording) => (
-                  <Link 
-                    key={recording.id}
-                    to={`/voice/${recording.id}`}
-                    className="block p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 bg-[#034391]/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <Mic className="w-5 h-5 text-[#034391]" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-gray-900 dark:text-white truncate">
-                          {recording.title}
-                        </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">
-                          {recording.transcription || `Duration: ${Math.floor(recording.duration / 60)}:${(recording.duration % 60).toString().padStart(2, '0')}`}
-                        </p>
-                        <p className="text-xs text-gray-500 mt-2">
-                          {formatTimeAgo(recording.createdAt)}
-                        </p>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
+
+            <div className="mt-auto flex justify-center">
+              <Button
+                onClick={() => setUploadDialogOpen(true)}
+                className="h-14 text-base font-medium bg-[#034391] hover:bg-[#022d6b] text-white"
+              >
+                Choose File
+              </Button>
             </div>
           </div>
         </div>
 
-        {/* Quick Actions */}
-        <div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Quick Actions
-              </h2>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Button
+              variant={activeView === "timeline" ? "secondary" : "ghost"}
+              onClick={() => setActiveView("timeline")}
+              className="flex items-center gap-2 dark:text-white"
+            >
+              <List className="w-4 h-4" />
+              Timeline
+            </Button>
+            <Button
+              variant={activeView === "summaries" ? "secondary" : "ghost"}
+              onClick={() => setActiveView("summaries")}
+              className="flex items-center gap-2 dark:text-white"
+            >
+              <Sparkles className="w-4 h-4" />
+              Summaries
+            </Button>
+          </div>
+
+          <div className="flex items-center gap-4 w-full sm:w-auto">
+            <div className="relative flex-1 sm:flex-none">
+              <Search className="w-4 h-4 text-gray-400 dark:text-gray-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              <Input
+                type="text"
+                placeholder="Search..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 w-full sm:w-64 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+              />
             </div>
-            <div className="p-6">
-              <div className="space-y-3">
-                {quickActions.map((action, index) => (
-                  <Link
-                    key={index}
-                    to={action.href}
-                    className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors group"
+            <Button variant="ghost" size="sm">
+              <Grid3X3 className="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm">
+              <Filter className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Main Content Area */}
+        {activeView === "timeline" ? (
+          <>
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden mt-6">
+              {/* Desktop Table Header - Full Width */}
+              <div className="hidden lg:block bg-gray-50 dark:bg-gray-700 px-6 py-4">
+                <div className="grid grid-cols-12 gap-4 text-sm font-bold text-gray-700 dark:text-gray-200">
+                  <div className="col-span-2">Category</div>
+                  <div className="col-span-2">Meeting Date</div>
+                  <div className="col-span-1">Duration</div>
+                  <div className="col-span-2">Meeting Room</div>
+                  <div className="col-span-3">Meeting Title</div>
+                  <div className="col-span-2">AI Summary</div>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="divide-y divide-gray-100 dark:divide-gray-700">
+                {paginatedNotes.length > 0 ? (
+                  paginatedNotes.map((note) => (
+                    <div
+                      key={note.id}
+                      className="p-4 lg:px-6 lg:py-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      {/* Desktop Layout */}
+                      <div className="hidden lg:grid grid-cols-12 gap-4 items-center">
+                        <div className="col-span-2">
+                          <span
+                            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${
+                              note.type === "recording"
+                                ? "dark:bg-blue-900/30 text-[#023169] dark:text-blue-300 border border-[#045AC4]"
+                                : "dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-[#A4A4A4]"
+                            }`}
+                          >
+                            {note.type === "recording" ? (
+                              <img
+                                src="/assets/icons/ic_microphone.svg"
+                                alt="Microphone"
+                                className="w-3 h-3"
+                              />
+                            ) : (
+                              <img
+                                src="/assets/icons/ic_doc_up.svg"
+                                alt="Document Upload"
+                                className="w-3 h-3"
+                              />
+                            )}
+                            {note.category}
+                          </span>
+                        </div>
+                        <div className="col-span-2 text-sm text-gray-900 dark:text-white">
+                          {note.date}
+                        </div>
+                        <div className="col-span-1 text-sm text-gray-600 dark:text-gray-400">
+                          {note.duration}
+                        </div>
+                        <div className="col-span-2 text-sm text-gray-900 dark:text-white">
+                          {note.room}
+                        </div>
+                        <div className="col-span-3 text-sm font-medium text-gray-900 dark:text-white">
+                          {note.title}
+                        </div>
+                        <div className="col-span-2 text-sm text-gray-600 dark:text-gray-400">
+                          {note.summary}
+                        </div>
+                      </div>
+
+                      {/* Mobile Layout */}
+                      <div className="lg:hidden space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                              note.type === "recording"
+                                ? "dark:bg-blue-900/30 text-[#023169] dark:text-blue-300 border border-[#045AC4]"
+                                : "dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-[#A4A4A4]"
+                            }`}
+                          >
+                            {note.type === "recording" ? (
+                              <img
+                                src="/assets/icons/ic_microphone.svg"
+                                alt="Microphone"
+                                className="w-3 h-3"
+                              />
+                            ) : (
+                              <img
+                                src="/assets/icons/ic_doc_up.svg"
+                                alt="Document Upload"
+                                className="w-3 h-3"
+                              />
+                            )}
+                            {note.category}
+                          </span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                            {note.date}
+                          </span>
+                        </div>
+                        <div>
+                          <h3 className="font-medium text-gray-900 dark:text-white">
+                            {note.title}
+                          </h3>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                            {note.summary}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+                          <span>{note.room}</span>
+                          <span>{note.duration}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                    No meetings found matching your search.
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="p-6">
+            {paginatedNotes.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {paginatedNotes.map((note) => (
+                  <div
+                    key={note.id}
+                    className="bg-white dark:bg-gray-800 rounded-xl p-6 space-y-4 hover:shadow-md transition-shadow  "
                   >
-                    <div className={`${action.color} p-2 rounded-lg text-white group-hover:scale-105 transition-transform`}>
-                      <action.icon className="w-4 h-4" />
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                          note.type === "recording"
+                            ? "dark:bg-blue-900/30 text-[#023169] dark:text-blue-300 border border-[#045AC4]"
+                            : "dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-[#A4A4A4]"
+                        }`}
+                      >
+                        {note.type === "recording" ? (
+                          <img
+                            src="/assets/icons/ic_microphone.svg"
+                            alt="Microphone"
+                            className="w-3 h-3"
+                          />
+                        ) : (
+                          <img
+                            src="/assets/icons/ic_doc_up.svg"
+                            alt="Document Upload"
+                            className="w-3 h-3"
+                          />
+                        )}
+                        {note.category}
+                      </span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                        {note.date}
+                      </span>
                     </div>
                     <div>
-                      <h3 className="font-medium text-gray-900 dark:text-white text-sm">
-                        {action.title}
+                      <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                        {note.title}
+                        
                       </h3>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">
-                        {action.description}
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        {note.summary}
                       </p>
                     </div>
-                  </Link>
+                    <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-600">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-3 h-3 text-gray-500 dark:text-gray-400" />
+                        {note.room}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-gray-500 dark:text-gray-400" />
+                        {note.duration}
+                      </span>
+                    </div>
+                  </div>
                 ))}
               </div>
+            ) : (
+              <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+                <Sparkles className="w-12 h-12 text-gray-300 dark:text-gray-500 mx-auto mb-4" />
+                <p>No meetings found matching your search.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {filteredNotes.length > 0 && (
+          <div className="px-4 py-6 flex flex-col sm:flex-row items-center justify-between  mt-6">
+            <div className="text-sm text-gray-600 dark:text-gray-400 order-2 sm:order-1">
+              Showing {startIndex + 1}-
+              {Math.min(startIndex + itemsPerPage, filteredNotes.length)} of{" "}
+              {filteredNotes.length} results
+            </div>
+
+            <div className="flex items-center space-x-1 order-1 sm:order-2">
+              <button
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="flex items-center justify-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span className="hidden sm:inline ml-1">Previous</span>
+              </button>
+
+              <div className="hidden sm:flex items-center space-x-1">
+                {renderPageNumbers()}
+              </div>
+
+              <button
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="flex items-center justify-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md"
+              >
+                <span className="hidden sm:inline mr-1">Next</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
+        )}
+      </div>
 
-          {/* Activity Summary */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 mt-6">
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Today's Activity
-              </h2>
+      {/* Recording Dialog */}
+      <Dialog open={recordingDialogOpen} onOpenChange={setRecordingDialogOpen}>
+        <DialogContent className="sm:max-w-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+          <DialogHeader>
+            <DialogTitle className="text-gray-900 dark:text-white">Start New Recording</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Meeting Name
+              </label>
+              <Input
+                value={meetingName}
+                onChange={(e) => setMeetingName(e.target.value.slice(0, 20))}
+                placeholder="Enter meeting name (max 20 chars)"
+                maxLength={20}
+                className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+              />
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                {meetingName.length}/20 characters
+              </p>
             </div>
-            <div className="p-6">
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    3 notes created
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    2 voice recordings
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    1 AI summary generated
-                  </span>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Room Name
+              </label>
+              <Input
+                value={roomName}
+                onChange={(e) => setRoomName(e.target.value.slice(0, 10))}
+                placeholder="Enter room name (max 10 chars)"
+                maxLength={10}
+                className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+              />
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                {roomName.length}/10 characters
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setRecordingDialogOpen(false)}
+              className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleStartRecording}
+              disabled={!meetingName.trim() || !roomName.trim()}
+              className="bg-[#034391] hover:bg-[#022d6b] text-white"
+            >
+              Start Recording
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Upload Dialog */}
+      <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
+        <DialogContent className="sm:max-w-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+          <DialogHeader>
+            <DialogTitle className="text-gray-900 dark:text-white">Upload Audio File</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center hover:border-gray-400 dark:hover:border-gray-500 transition-colors bg-white dark:bg-gray-700">
+              <Upload className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                Drag & drop your audio file here or
+              </p>
+              <input
+                type="file"
+                accept=".mp3,.wav,.m4a,audio/mp3,audio/wav,audio/m4a"
+                onChange={handleFileSelect}
+                className="hidden"
+                id="file-upload"
+              />
+              <label
+                htmlFor="file-upload"
+                className="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 cursor-pointer transition-colors"
+              >
+                Choose File
+              </label>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                Supports MP3, WAV, M4A files up to 100MB
+              </p>
+            </div>
+            {selectedFile && (
+              <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 p-3 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                      {selectedFile.name}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
-        </div>
-      </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setUploadDialogOpen(false);
+                setSelectedFile(null);
+              }}
+              className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleFileUpload} disabled={!selectedFile} className="bg-[#034391] hover:bg-[#022d6b] text-white">
+              Upload & Transcribe
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

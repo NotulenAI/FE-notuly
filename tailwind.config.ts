@@ -27,6 +27,7 @@ export default {
           'primary': '#034391', //warna pt pal
           'light': '#F6F7F9', // warna putijh
           'muted': '#E9E9E9', //neutral
+          'bluePal': '#023169', 
           'text': {
             'primary': '#171717',
             'secondary': '#606060',
