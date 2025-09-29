@@ -5,7 +5,7 @@ import {
   Meta,
   Scripts,
   ScrollRestoration
-} from "react-router";
+} from "react-router-dom";
 
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -23,7 +23,7 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout() {
   return (
     <html lang="en">
       <head>
@@ -57,7 +57,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         }} />
       </head>
       <body className="min-h-screen bg-background font-sans antialiased">
-        {children}
+        <Outlet />
         <ScrollRestoration />
         <Scripts />
       </body>

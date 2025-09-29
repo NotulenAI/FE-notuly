@@ -25,9 +25,9 @@ export default function Transcription() {
   const language = "Bahasa Indonesia";
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 md:p-6">
       {/* Header Konten */}
-      <div className="flex items-center gap-6 text-gray-500 dark:text-gray-400 text-sm mb-6">
+      <div className="flex flex-wrap items-center gap-4 md:gap-6 text-gray-500 dark:text-gray-400 text-sm mb-4 md:mb-6">
         <div className="flex items-center gap-2">
           <Calendar className="w-4 h-4" />
           <span>{today}</span>
@@ -39,9 +39,9 @@ export default function Transcription() {
       </div>
 
       {/* Body dari MeetingTranscription */}
-      <div className="flex flex-1 gap-6">
+      <div className="flex flex-col lg:flex-row gap-4 md:gap-6">
         {/* Left Content */}
-        <section className="bg-white rounded-xl shadow p-6 space-y-6 max-w-2xl">
+        <section className="bg-white rounded-xl shadow p-4 md:p-6 space-y-4 md:space-y-6 w-full lg:max-w-2xl">
           {/* Bagian AI Tools */}
           <div>
             <div className="flex items-start gap-2 mb-4">
@@ -100,19 +100,19 @@ export default function Transcription() {
           </div>
         </section>
         {/* Right Content: Transcript */}
-        <aside className="w-80 bg-white rounded-xl shadow p-6 flex flex-col h-[calc(100vh-3rem)]">
+        <aside className="w-full lg:w-96 bg-white rounded-xl shadow p-4 md:p-6 flex flex-col h-[calc(100vh-6rem)] lg:h-[calc(100vh-3rem)]">
           <h2 className="text-lg font-semibold mb-4">Transkrip</h2>
 
           {/* Scrollable transcript */}
-        <div className="flex-1 space-y-4 pr-2">
+        <div className="flex-1 space-y-4 pr-2 overflow-y-auto">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="space-y-1">
               <div className="text-xs text-gray-500">00:{i.toString().padStart(2, "0")}</div>
               <div className="flex items-start gap-2">
-                <Play className="w-4 h-4 text-blue-600 mt-1" />
+                <Play className="w-4 h-4 text-blue-600 mt-1 shrink-0" />
                 <div>
                   <p className="text-sm font-medium">Naufal Zhafransyah</p>
-                  <p className="text-sm text-gray-700">
+                  <p className="text-sm text-gray-700 break-words">
                     Halo semuanya perkenalkan belajar kali ini kita akan belajar bagaimana caranya?
                   </p>
                 </div>
@@ -124,19 +124,19 @@ export default function Transcription() {
           {/* Audio controls (tetap di bawah) */}
           <div className="mt-6 shrink-0">
             {/* Progress bar */}
-            <div className="flex items-center gap-4">
-              <span className="text-xs text-gray-500">00:00</span>
-              <div className="flex-1 h-1 bg-gray-200 rounded-full">
-                <div className="h-1 w-1/2 bg-blue-600 rounded-full"></div>
+            <div className="flex items-center gap-3 md:gap-4">
+              <span className="text-xs text-gray-500 min-w-[40px] text-center">00:00</span>
+              <div className="flex-1 h-2 bg-gray-200 rounded-full">
+                <div className="h-2 w-1/2 bg-blue-600 rounded-full"></div>
               </div>
-              <span className="text-xs text-gray-500">00:33</span>
+              <span className="text-xs text-gray-500 min-w-[40px] text-center">00:33</span>
             </div>
 
             {/* Control buttons */}
-            <div className="flex items-center justify-center gap-8 mt-4">
-              <div className="flex items-center justify-center gap-8 mt-4">
+            <div className="flex items-center justify-center gap-4 md:gap-8 mt-4">
+              <div className="flex items-center justify-center gap-4 md:gap-8">
                 {/* Tombol mundur */}
-                <button className="relative flex items-center justify-center w-10 h-10 text-blue-700">
+                <button className="relative flex items-center justify-center w-12 h-12 md:w-10 md:h-10 text-blue-700 touch-manipulation">
                   <RotateCcw className="w-8 h-8" />
                   <span className="absolute text-xs font-bold">3</span>
                 </button>
@@ -144,14 +144,14 @@ export default function Transcription() {
                 {/* Tombol play/pause */}
                 <button
                   onClick={() => setIsPlaying(!isPlaying)}
-                  className="flex items-center justify-center bg-blue-700 text-white rounded-full w-24 h-10 shadow-md hover:bg-blue-800 transition text-sm font-medium gap-2"
+                  className="flex items-center justify-center bg-blue-700 text-white rounded-full w-32 md:w-24 h-12 md:h-10 shadow-md hover:bg-blue-800 active:bg-blue-900 transition text-sm font-medium gap-2 touch-manipulation"
                 >
-                  {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                  {isPlaying ? <Pause className="w-5 h-5 md:w-4 md:h-4" /> : <Play className="w-5 h-5 md:w-4 md:h-4" />}
                   {isPlaying ? "Berhenti" : "Mainkan"}
                 </button>
 
                 {/* Tombol maju */}
-                <button className="relative flex items-center justify-center w-10 h-10 text-blue-700">
+                <button className="relative flex items-center justify-center w-12 h-12 md:w-10 md:h-10 text-blue-700 touch-manipulation">
                   <RotateCw className="w-8 h-8" />
                   <span className="absolute text-xs font-bold">3</span>
                 </button>
