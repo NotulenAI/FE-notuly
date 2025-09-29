@@ -9,6 +9,7 @@ export default [
         index("routes/dashboard/_index.tsx"),
         route("test", "features/dashboard/components/overview.tsx"),
         route("instant-recording", "features/dashboard/components/instantRecording.tsx"),
+        route("transcription/:id", "features/dashboard/components/transcription.tsx"),
       ])
     ])
   ])

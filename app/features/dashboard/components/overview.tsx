@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Play,
+  MoreVertical as Menu,
 } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -90,63 +91,69 @@ export function DashboardOverview() {
   const recentNotes = [
     {
       id: "1",
-      category: "Recording",
-      title: "Meeting Notes - Q4 Planning",
-      date: "Tue, Jul 7 2025",
+      category: "UI/UX Design Discussion",
+      title: "UI/UX Design Discussion",
+      date: "Tue Jul 7 2025",
       duration: "45 min",
       room: "Room A01",
       summary: "Focused on improving user flows.",
       type: "recording",
+      status: "Recording"
     },
     {
       id: "2",
-      category: "Upload",
+      category: "Sprint Planning",
       title: "Sprint Planning",
       date: "Wed, Jul 9 2025",
       duration: "30 min",
       room: "Room A02",
       summary: "Outlined sprint backlog and priorities.",
       type: "upload",
+      status: "Upload"
     },
     {
       id: "3",
-      category: "Recording",
+      category: "UI/UX Design Discussion",
       title: "UI/UX Design Discussion",
-      date: "Tue, Jul 7 2025",
+      date: "Tue Jul 7 2025",
       duration: "45 min",
       room: "Room A01",
       summary: "Focused on improving user flows.",
       type: "recording",
+      status: "Recording"
     },
     {
       id: "4",
-      category: "Recording",
-      title: "Product Strategy Meeting",
-      date: "Tue, Jul 7 2025",
+      category: "UI/UX Design Discussion",
+      title: "UI/UX Design Discussion",
+      date: "Tue Jul 7 2025",
       duration: "45 min",
       room: "Room A01",
       summary: "Focused on improving user flows.",
       type: "recording",
+      status: "Recording"
     },
     {
       id: "5",
-      category: "Upload",
-      title: "Team Retrospective",
+      category: "Sprint Planning",
+      title: "Sprint Planning",
       date: "Wed, Jul 9 2025",
       duration: "30 min",
       room: "Room A02",
       summary: "Outlined sprint backlog and priorities.",
       type: "upload",
+      status: "Upload"
     },
     {
       id: "6",
-      category: "Recording",
-      title: "Design Review Session",
-      date: "Thu, Jul 8 2025",
-      duration: "60 min",
-      room: "Room B03",
-      summary: "Reviewed new UI components and design system.",
+      category: "UI/UX Design Discussion",
+      title: "UI/UX Design Discussion",
+      date: "Tue Jul 7 2025",
+      duration: "45 min",
+      room: "Room A01",
+      summary: "Focused on improving user flows.",
       type: "recording",
+      status: "Recording"
     },
     {
       id: "7",
@@ -255,10 +262,10 @@ export function DashboardOverview() {
         <button
           key={i}
           onClick={() => handlePageChange(i)}
-          className={`px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 shadow-sm ${
+          className={`px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
             currentPage === i
-              ? "bg-[#023169] text-white shadow-md"
-              : "text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 hover:shadow-md"
+              ? "bg-blue-50 text-blue-600 border border-blue-100"
+              : "text-gray-600 bg-white border border-gray-200 hover:border-gray-300 hover:bg-gray-50"
           }`}
         >
           {i}
@@ -376,17 +383,21 @@ export function DashboardOverview() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Button
-              variant={activeView === "timeline" ? "secondary" : "ghost"}
+              variant="ghost"
               onClick={() => setActiveView("timeline")}
-              className="flex items-center gap-2 dark:text-white"
+              className={`flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors ${
+                activeView === "timeline" ? "bg-gray-100 text-gray-900" : ""
+              }`}
             >
               <List className="w-4 h-4" />
               Timeline
             </Button>
             <Button
-              variant={activeView === "summaries" ? "secondary" : "ghost"}
+              variant="ghost"
               onClick={() => setActiveView("summaries")}
-              className="flex items-center gap-2 dark:text-white"
+              className={`flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors ${
+                activeView === "summaries" ? "bg-gray-100 text-gray-900" : ""
+              }`}
             >
               <Sparkles className="w-4 h-4" />
               Summaries
@@ -401,13 +412,13 @@ export function DashboardOverview() {
                 placeholder="Search..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 w-full sm:w-64 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                className="pl-10 w-full sm:w-64 bg-white dark:bg-gray-800 border-0 text-gray-900 dark:text-white placeholder-gray-400 rounded-lg shadow-sm focus:ring-0 transition-colors"
               />
             </div>
-            <Button variant="ghost" size="sm">
-              <Grid3X3 className="w-4 h-4" />
+            <Button variant="ghost" size="sm" className="text-gray-600 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800">
+              <Calendar className="w-4 h-4" />
             </Button>
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="text-gray-600 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800">
               <Filter className="w-4 h-4" />
             </Button>
           </div>
@@ -416,38 +427,38 @@ export function DashboardOverview() {
         {/* Main Content Area */}
         {activeView === "timeline" ? (
           <>
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden mt-6">
+            <div className="bg-white rounded-2xl shadow-sm overflow-hidden mt-6">
               {/* Desktop Table Header - Full Width */}
-              <div className="hidden lg:block bg-gray-50 dark:bg-gray-700 px-6 py-4">
-                <div className="grid grid-cols-12 gap-4 text-sm font-bold text-gray-700 dark:text-gray-200">
-                  <div className="col-span-2">Category</div>
-                  <div className="col-span-2">Meeting Date</div>
-                  <div className="col-span-1">Duration</div>
-                  <div className="col-span-2">Meeting Room</div>
-                  <div className="col-span-3">Meeting Title</div>
-                  <div className="col-span-2">AI Summary</div>
-                </div>
+              <div className="hidden lg:flex items-center gap-4 bg-gray-50 dark:bg-gray-900 px-6 py-3 text-sm text-gray-500">
+                <div className="w-[160px]">Category</div>
+                <div className="w-[120px]">Meeting Date</div>
+                <div className="w-[100px]">Duration</div>
+                <div className="w-[120px]">Room</div>
+                <div className="flex-1">Meeting Title</div>
+                <div className="w-[140px]">AI Summary</div>
+                <div className="w-[40px]"></div>
               </div>
 
               {/* Content */}
-              <div className="divide-y divide-gray-100 dark:divide-gray-700">
+              <div>
                 {paginatedNotes.length > 0 ? (
                   paginatedNotes.map((note) => (
                     <div
                       key={note.id}
-                      className="p-4 lg:px-6 lg:py-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                      onClick={() => navigate(`/dashboard/transcription/${note.id}`, { state: note })}
+                      className="p-4 lg:px-6 lg:py-4 hover:bg-gray-50/80 dark:hover:bg-gray-800/50 transition-colors duration-200 cursor-pointer"
                     >
                       {/* Desktop Layout */}
-                      <div className="hidden lg:grid grid-cols-12 gap-4 items-center">
-                        <div className="col-span-2">
+                      <div className="hidden lg:flex items-center gap-4">
+                        <div className="w-[160px]">
                           <span
-                            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${
-                              note.type === "recording"
-                                ? "dark:bg-blue-900/30 text-[#023169] dark:text-blue-300 border border-[#045AC4]"
-                                : "dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-[#A4A4A4]"
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${
+                              note.status === "Recording"
+                                ? "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+                                : "bg-gray-50 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
                             }`}
                           >
-                            {note.type === "recording" ? (
+                            {note.status === "Recording" ? (
                               <img
                                 src="/assets/icons/ic_microphone.svg"
                                 alt="Microphone"
@@ -460,23 +471,33 @@ export function DashboardOverview() {
                                 className="w-3 h-3"
                               />
                             )}
-                            {note.category}
+                            {note.status}
                           </span>
                         </div>
-                        <div className="col-span-2 text-sm text-gray-900 dark:text-white">
+                        <div className="w-[120px] text-sm text-gray-600 dark:text-gray-400">
                           {note.date}
                         </div>
-                        <div className="col-span-1 text-sm text-gray-600 dark:text-gray-400">
+                        <div className="w-[100px] text-sm text-gray-600 dark:text-gray-400">
                           {note.duration}
                         </div>
-                        <div className="col-span-2 text-sm text-gray-900 dark:text-white">
+                        <div className="w-[120px] text-sm text-gray-600 dark:text-gray-400">
                           {note.room}
                         </div>
-                        <div className="col-span-3 text-sm font-medium text-gray-900 dark:text-white">
+                        <div className="flex-1 text-sm text-gray-900">
                           {note.title}
                         </div>
-                        <div className="col-span-2 text-sm text-gray-600 dark:text-gray-400">
+                        <div className="w-[140px] text-sm text-gray-600 truncate">
                           {note.summary}
+                        </div>
+                        <div className="w-[40px] flex justify-end">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="w-8 h-8 p-0 text-gray-400 hover:text-gray-600"
+                          >
+                            <span className="sr-only">Open menu</span>
+                            <Menu className="w-4 h-4" />
+                          </Button>
                         </div>
                       </div>
 
@@ -484,13 +505,13 @@ export function DashboardOverview() {
                       <div className="lg:hidden space-y-3">
                         <div className="flex items-center justify-between">
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-                              note.type === "recording"
-                                ? "dark:bg-blue-900/30 text-[#023169] dark:text-blue-300 border border-[#045AC4]"
-                                : "dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-[#A4A4A4]"
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${
+                              note.status === "Recording"
+                                ? "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+                                : "bg-gray-50 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
                             }`}
                           >
-                            {note.type === "recording" ? (
+                            {note.status === "Recording" ? (
                               <img
                                 src="/assets/icons/ic_microphone.svg"
                                 alt="Microphone"
@@ -503,7 +524,7 @@ export function DashboardOverview() {
                                 className="w-3 h-3"
                               />
                             )}
-                            {note.category}
+                            {note.status}
                           </span>
                           <span className="text-xs text-gray-500 dark:text-gray-400">
                             {note.date}
@@ -533,23 +554,24 @@ export function DashboardOverview() {
             </div>
           </>
         ) : (
-          <div className="p-6">
+          <div className="mt-6">
             {paginatedNotes.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-6">
                 {paginatedNotes.map((note) => (
                   <div
                     key={note.id}
-                    className="bg-white dark:bg-gray-800 rounded-xl p-6 space-y-4 hover:shadow-md transition-shadow  "
+                    onClick={() => navigate(`/dashboard/transcription/${note.id}`, { state: note })}
+                    className=" bg-white dark:bg-gray-800 rounded-xl p-6 space-y-4 dark:border-gray-700 shadow-md hover:shadow-lg dark:hover:bg-gray-700 transition-all duration-200 cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-                          note.type === "recording"
-                            ? "dark:bg-blue-900/30 text-[#023169] dark:text-blue-300 border border-[#045AC4]"
-                            : "dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-[#A4A4A4]"
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${
+                          note.status === "Recording"
+                            ? "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+                            : "bg-gray-50 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
                         }`}
                       >
-                        {note.type === "recording" ? (
+                        {note.status === "Recording" ? (
                           <img
                             src="/assets/icons/ic_microphone.svg"
                             alt="Microphone"
@@ -562,30 +584,30 @@ export function DashboardOverview() {
                             className="w-3 h-3"
                           />
                         )}
-                        {note.category}
+                        {note.status}
                       </span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
-                        {note.date}
-                      </span>
+                      <Button variant="ghost" size="sm" className="w-8 h-8 p-0">
+                        <span className="sr-only">Open menu</span>
+                        <Menu className="w-4 h-4" />
+                      </Button>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                      <h3 className="font-medium text-gray-900 dark:text-white mb-2">
                         {note.title}
-                        
                       </h3>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
                         {note.summary}
                       </p>
                     </div>
-                    <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-600">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3 text-gray-500 dark:text-gray-400" />
+                    <div className="flex items-center gap-6 text-sm text-gray-600 dark:text-gray-400 pt-4 border-t border-gray-200 dark:border-gray-700">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4" />
                         {note.room}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-gray-500 dark:text-gray-400" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4" />
                         {note.duration}
-                      </span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -601,38 +623,72 @@ export function DashboardOverview() {
 
         {/* Pagination */}
         {filteredNotes.length > 0 && (
-          <div className="px-4 py-6 flex flex-col sm:flex-row items-center justify-between  mt-6">
-            <div className="text-sm text-gray-600 dark:text-gray-400 order-2 sm:order-1">
-              Showing {startIndex + 1}-
-              {Math.min(startIndex + itemsPerPage, filteredNotes.length)} of{" "}
-              {filteredNotes.length} results
-            </div>
-
-            <div className="flex items-center space-x-1 order-1 sm:order-2">
-              <button
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-                className="flex items-center justify-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span className="hidden sm:inline ml-1">Previous</span>
-              </button>
-
-              <div className="hidden sm:flex items-center space-x-1">
-                {renderPageNumbers()}
-              </div>
-
-              <button
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                className="flex items-center justify-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md"
-              >
-                <span className="hidden sm:inline mr-1">Next</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+        <div className="px-4 py-6 flex flex-col sm:flex-row items-center justify-between mt-6">
+          <div className="text-sm text-gray-600 dark:text-gray-400 order-2 sm:order-1">
+            Showing {startIndex + 1}-
+            {Math.min(startIndex + itemsPerPage, filteredNotes.length)} of{" "}
+            {filteredNotes.length} results
           </div>
-        )}
+
+          <div className="flex items-center space-x-1 order-1 sm:order-2">
+            {/* Previous Button */}
+            <button
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="flex items-center justify-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300
+                        bg-white dark:bg-gray-700 
+                        rounded-lg 
+                        shadow-md hover:shadow-lg 
+                        dark:hover:bg-gray-700 
+                        disabled:opacity-50 disabled:cursor-not-allowed 
+                        transition-all duration-200"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span className="hidden sm:inline ml-1">Previous</span>
+            </button>
+
+            {/* Page Numbers */}
+            <div className="hidden sm:flex items-center space-x-1">
+              {Array.from({ length: totalPages }, (_, i) => {
+                const page = i + 1;
+                return (
+                  <button
+                    key={page}
+                    onClick={() => handlePageChange(page)}
+                    className={`flex items-center justify-center px-3 py-2 text-sm font-medium
+                                rounded-lg shadow-md hover:shadow-lg 
+                                transition-all duration-200
+                                ${
+                                  currentPage === page
+                                    ? "bg-blue-100 text-blue-700 dark:bg-blue-800 dark:text-white"
+                                    : "bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                                }`}
+                  >
+                    {page}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Next Button */}
+            <button
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="flex items-center justify-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300
+                        bg-white dark:bg-gray-700 
+                        rounded-lg 
+                        shadow-md hover:shadow-lg 
+                        dark:hover:bg-gray-700 
+                        disabled:opacity-50 disabled:cursor-not-allowed 
+                        transition-all duration-200"
+            >
+              <span className="hidden sm:inline mr-1">Next</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       </div>
 
       {/* Recording Dialog */}
