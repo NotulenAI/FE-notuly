@@ -113,9 +113,6 @@ export default function InstantRecording() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              {isRecording && !isPaused && (
-                <div className="absolute inset-0 rounded-full border-4 border-pink-400 animate-pulse"></div>
-              )}
             </div>
 
             {/* Bagian kanan kartu */}

@@ -91,6 +91,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       items.push({ title: "Instant Recording", path: location.pathname });
     }
 
+    if (pathSegments.includes("transcription")) {
+    items.push({ title: "Transcription", path: location.pathname });
+  }
+
     return items;
   };
 

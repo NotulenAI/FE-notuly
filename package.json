@@ -32,6 +32,7 @@
     "drizzle-kit": "^0.31.4",
     "drizzle-orm": "^0.44.5",
     "framer-motion": "^12.23.16",
+    "iconsax-react": "^0.0.8",
     "isbot": "^5.1.27",
     "lottie-react": "^2.4.1",
     "lucide-react": "^0.544.0",
