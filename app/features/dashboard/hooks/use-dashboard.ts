@@ -29,16 +29,16 @@ export const useDashboard = () => {
     isLoading,
     error,
     lastUpdated,
-    
+
     // Actions
     loadStats,
     refreshStats,
     clearError,
-    
+
     // Computed/Selectors
     recentActivity: getRecentActivity(),
     isStatsLoading: isStatsLoading(),
-    
+
     // Convenience methods
     hasData: !!lastUpdated,
     needsRefresh: lastUpdated ? Date.now() - lastUpdated.getTime() > 5 * 60 * 1000 : false, // 5 minutes
@@ -47,12 +47,12 @@ export const useDashboard = () => {
 
 export const useDashboardStats = () => {
   const { stats, isLoading, error } = useDashboard();
-  
+
   return {
     stats,
     isLoading,
     error,
-    
+
     // Computed stats
     totalItems: stats.totalNotes + stats.totalRecordings,
     activityToday: stats.todayNotes,
@@ -62,12 +62,12 @@ export const useDashboardStats = () => {
 
 export const useRecentActivity = () => {
   const { stats, isLoading } = useDashboard();
-  
+
   return {
     activities: stats.recentActivity,
     isLoading,
     hasActivities: stats.recentActivity.length > 0,
-    
+
     // Grouped activities
     activitiesByType: {
       notes: stats.recentActivity.filter(item => item.type === 'note'),

@@ -5,8 +5,8 @@ import {
   Globe,
   Play,
   Pause,
-  RotateCcw, 
-  RotateCw, 
+  RotateCcw,
+  RotateCw,
   Sparkles,
   ArrowUpCircle
 } from "lucide-react";
@@ -60,7 +60,7 @@ export default function Transcription() {
             </div>
 
             {/* Input Pertanyaan */}
-            <div className="flex items-center rounded-lg bg-white px-3 ring-1 ring-gray-200"> 
+            <div className="flex items-center rounded-lg bg-white px-3 ring-1 ring-gray-200">
               <Input
                 type="text"
                 placeholder="Apa yang kamu cari ?"
@@ -104,22 +104,22 @@ export default function Transcription() {
           <h2 className="text-lg font-semibold mb-4">Transkrip</h2>
 
           {/* Scrollable transcript */}
-        <div className="flex-1 space-y-4 pr-2">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="space-y-1">
-              <div className="text-xs text-gray-500">00:{i.toString().padStart(2, "0")}</div>
-              <div className="flex items-start gap-2">
-                <Play className="w-4 h-4 text-blue-600 mt-1" />
-                <div>
-                  <p className="text-sm font-medium">Naufal Zhafransyah</p>
-                  <p className="text-sm text-gray-700">
-                    Halo semuanya perkenalkan belajar kali ini kita akan belajar bagaimana caranya?
-                  </p>
+          <div className="flex-1 space-y-4 pr-2">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="space-y-1">
+                <div className="text-xs text-gray-500">00:{i.toString().padStart(2, "0")}</div>
+                <div className="flex items-start gap-2">
+                  <Play className="w-4 h-4 text-blue-600 mt-1" />
+                  <div>
+                    <p className="text-sm font-medium">Naufal Zhafransyah</p>
+                    <p className="text-sm text-gray-700">
+                      Halo semuanya perkenalkan belajar kali ini kita akan belajar bagaimana caranya?
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
 
           {/* Audio controls (tetap di bawah) */}
           <div className="mt-6 shrink-0">
